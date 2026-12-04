@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { resolveSelection } from '@/utils/modelSelection';
 
 // Define the interfaces for our model configuration
 interface Model {
@@ -95,26 +96,24 @@ export default function UserSelector({
         const data = await response.json();
         setModelConfig(data);
 
-        // Initialize provider and model with defaults from API if not already set
-        if (!provider && data.defaultProvider) {
-          setProvider(data.defaultProvider);
-
-          // Find the default provider and set its default model
-          const selectedProvider = data.providers.find((p: Provider) => p.id === data.defaultProvider);
-          if (selectedProvider && selectedProvider.models.length > 0) {
-            setModel(selectedProvider.models[0].id);
-          }
-        }
       } catch (err) {
         console.error('Failed to fetch model configurations:', err);
-        setError('Failed to load model configurations. Using default options.');
+        setError('Failed to load model configurations. Reload to retry.');
       } finally {
         setIsLoading(false);
       }
     };
 
     fetchModelConfig();
-  }, [provider, setModel, setProvider]);
+  }, []);
+
+  // Drop a stale cached provider/model the backend no longer offers
+  useEffect(() => {
+    if (!modelConfig) return;
+    const next = resolveSelection(modelConfig, { provider, model }, isCustomModel);
+    if (next.provider !== provider) setProvider(next.provider);
+    if (next.model !== model) setModel(next.model);
+  }, [modelConfig, provider, model, isCustomModel, setModel, setProvider]);
 
   // Handler for changing provider
   const handleProviderChange = (newProvider: string) => {
