@@ -11,12 +11,14 @@ Generate a browsable wiki, diagrams and guided code tours for a GitHub, GitLab o
 
 ## Getting started
 
-You need Node.js, [`uv`](https://docs.astral.sh/uv/) and a key for a model provider, for example `GOOGLE_API_KEY` or `OPENAI_API_KEY`.
+You need Node.js, Python 3.11 or newer and API keys in a `.env` file. Embeddings use OpenAI by default, so set `OPENAI_API_KEY` even when another provider generates the text. To use only Google, set `GOOGLE_API_KEY` and `DEEPWIKI_EMBEDDER_TYPE=google`.
 
-Start the API:
+Install and start the API from the repository root:
 
 ```bash
-uv run -m api.main
+python -m pip install poetry==2.0.1
+poetry install -C api
+poetry -P api run python -m api.main
 ```
 
 In a second terminal, start the web app:
@@ -33,4 +35,4 @@ Open <http://localhost:3000>. The API listens on port `8001`.
 
 ## Deployment
 
-The [Helm chart](charts/deepwiki-open/README.md) and `docker-compose.yml` run published upstream images, so they do not include changes made only in this fork.
+`docker-compose.yml` builds the image from this checkout. The [Helm chart](charts/deepwiki-open/README.md) defaults to the published upstream image, which does not include changes made only in this fork.
